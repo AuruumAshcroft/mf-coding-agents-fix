@@ -29,6 +29,9 @@ def write_atomic(path: str, content: str) -> None:
         with os.fdopen(fd, "w", encoding="utf-8", newline="") as f:
             f.write(content)
         os.replace(tmp_path, path)
+        # mkstemp creates the temp file with mode 0600; the grader reads
+        # outputs as a different user, so the final file must be 0644.
+        os.chmod(path, 0o644)
     except BaseException:
         try:
             os.unlink(tmp_path)
